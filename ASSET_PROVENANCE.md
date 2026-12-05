@@ -628,7 +628,7 @@ Ventoy@7cbdc5cf69935bcf1f085ae67f40e70ea7e74bae
 The corresponding MultiBooter F-Droid build source revision is:
 
 ```text
-a4f1afe0761aa82669c2b72537e8460b4a872406
+026bdebcef969544a788ceb35fd8f977aafa26dd
 ```
 
 The build process does not download Ventoy executable or boot components at
@@ -862,7 +862,7 @@ For the current F-Droid release build, the MultiBooter source revision
 specified by the metadata is:
 
 ```text
-a4f1afe0761aa82669c2b72537e8460b4a872406
+026bdebcef969544a788ceb35fd8f977aafa26dd
 ```
 
 The provenance chain for the current Ventoy integration is:
@@ -897,7 +897,7 @@ Ventoy v1.1.17
     |
     +-- MultiBooter F-Droid build source
     |   commit:
-    |   a4f1afe0761aa82669c2b72537e8460b4a872406
+    |   026bdebcef969544a788ceb35fd8f977aafa26dd
     |
     +-- pinned Ventoy source rebuild
            |
