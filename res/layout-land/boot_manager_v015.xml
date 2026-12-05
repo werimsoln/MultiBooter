@@ -66,7 +66,7 @@
                 android:paddingTop="6dp"
                 android:paddingEnd="10dp"
                 android:paddingBottom="6dp"
-                android:text="v0.1.5"
+                android:text="v0.1.6"
                 android:textColor="@color/mb_accent"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -585,7 +585,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:paddingBottom="20dp"
-            android:text="v0.1.5 · USB BOOT TOOLS"
+            android:text="v0.1.6 · USB BOOT TOOLS"
             android:textColor="@color/mb_text2"
             android:textSize="11sp" />
 

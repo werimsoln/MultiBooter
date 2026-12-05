@@ -23,6 +23,8 @@ package com.werismoln.multibooter.settings;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Toast;
@@ -49,6 +51,14 @@ public class SettingsCategoryActivity extends BaseActivity
 
     private ScrollView scroll;
 
+    private final Handler handler = new Handler(Looper.getMainLooper());
+
+    /** A rebuild is already queued; further requests join it. */
+    private boolean rebuildQueued = false;
+
+    /** Scroll position to come back to once the queued rebuild is done. */
+    private int queuedScrollY = 0;
+
     @Override
     protected void onCreate(android.os.Bundle savedInstanceState) {
 
@@ -71,24 +81,72 @@ public class SettingsCategoryActivity extends BaseActivity
         rebuild();
     }
 
+    /**
+     * Rebuilds the page after a setting changed.
+     *
+     * One change can ask for this twice: SettingsManager repaints every
+     * screen (onThemeChanged) and the row's own listener calls it as well.
+     * Building twice in a row lost the scroll position, because the second
+     * build saw the brand-new ScrollView that was still at the top. The
+     * requests are therefore joined into one build, which runs after the
+     * current click has been handled, and it restores the position that
+     * was read before the first request.
+     */
     @Override
     public void rebuild() {
 
-        int scrollY = scroll != null ? scroll.getScrollY() : 0;
+        if (scroll == null) {
 
-        build();
+            build();
 
-        final int restore = scrollY;
+            return;
+        }
 
-        scroll.post(
+        if (rebuildQueued) {
+            return;
+        }
+
+        rebuildQueued = true;
+
+        queuedScrollY = scroll.getScrollY();
+
+        handler.post(
             new Runnable() {
 
                 @Override
                 public void run() {
-                    scroll.scrollTo(0, restore);
+
+                    rebuildQueued = false;
+
+                    if (isFinishing()) {
+                        return;
+                    }
+
+                    build();
+
+                    final ScrollView target = scroll;
+                    final int restore = queuedScrollY;
+
+                    target.post(
+                        new Runnable() {
+
+                            @Override
+                            public void run() {
+                                target.scrollTo(0, restore);
+                            }
+                        }
+                    );
                 }
             }
         );
+    }
+
+    @Override
+    protected void onDestroy() {
+
+        handler.removeCallbacksAndMessages(null);
+
+        super.onDestroy();
     }
 
     @Override

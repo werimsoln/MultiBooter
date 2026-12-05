@@ -347,7 +347,7 @@ public final class SettingsUi {
 
         head(row, title, description);
 
-        LinearLayout chips = new LinearLayout(activity);
+        final LinearLayout chips = new LinearLayout(activity);
 
         chips.setOrientation(LinearLayout.HORIZONTAL);
         chips.setPadding(0, dp(8), 0, 0);
@@ -370,6 +370,10 @@ public final class SettingsUi {
 
                         settings.setString(key, value);
 
+                        // Show the new selection even when no listener
+                        // rebuilds the page.
+                        markSelectedChip(chips, values, value);
+
                         if (listener != null) {
                             listener.onChanged();
                         }
@@ -383,6 +387,35 @@ public final class SettingsUi {
         row.addView(chips);
 
         divider(card);
+    }
+
+    /** Repaints a chip row so that only the chip of `selected` is marked. */
+    private void markSelectedChip(
+        LinearLayout chips,
+        String[] values,
+        String selected
+    ) {
+
+        for (int i = 0; i < chips.getChildCount() && i < values.length; i++) {
+
+            TextView c = (TextView) chips.getChildAt(i);
+
+            boolean on = values[i].equals(selected);
+
+            c.setTextColor(on ? palette.onAccent : palette.text2);
+            c.setTypeface(on ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+
+            GradientDrawable shape = new GradientDrawable();
+
+            shape.setCornerRadius(dp(20));
+            shape.setColor(
+                on
+                ? palette.accent
+                : (palette.text & 0x00FFFFFF) | 0x14000000
+            );
+
+            c.setBackground(shape);
+        }
     }
 
     private LinearLayout.LayoutParams chipParams() {
@@ -443,16 +476,18 @@ public final class SettingsUi {
             "Pick a color. Every screen updates immediately."
         );
 
-        LinearLayout swatches = new LinearLayout(activity);
+        // Eight 50dp swatches do not fit in one row on a phone (the last
+        // ones were cut off), so they are laid out in rows of four.
+        final LinearLayout swatches = column();
 
-        swatches.setOrientation(LinearLayout.HORIZONTAL);
         swatches.setPadding(0, dp(10), 0, 0);
 
         String current = settings.getString(SettingsDefaults.ACCENT);
 
         for (final ThemeManager.Accent accent : ThemeManager.ACCENTS) {
 
-            swatches.addView(
+            addSwatch(
+                swatches,
                 swatch(
                     accent.color,
                     accent.id.equals(current),
@@ -472,14 +507,14 @@ public final class SettingsUi {
                             listener.onChanged();
                         }
                     }
-                ),
-                swatchParams()
+                )
             );
         }
 
         final boolean custom = "custom".equals(current);
 
-        swatches.addView(
+        addSwatch(
+            swatches,
             swatch(
                 ThemeManager.accentColor(activity),
                 custom,
@@ -496,8 +531,7 @@ public final class SettingsUi {
                         listener.onChanged();
                     }
                 }
-            ),
-            swatchParams()
+            )
         );
 
         row.addView(swatches);
@@ -566,6 +600,46 @@ public final class SettingsUi {
         }
 
         divider(card);
+    }
+
+    private static final int SWATCHES_PER_ROW = 4;
+
+    /** Adds a swatch to the last row, starting a new row when it is full. */
+    private void addSwatch(LinearLayout swatches, View swatch) {
+
+        LinearLayout line = null;
+
+        int rows = swatches.getChildCount();
+
+        if (rows > 0) {
+
+            LinearLayout last = (LinearLayout) swatches.getChildAt(rows - 1);
+
+            if (last.getChildCount() < SWATCHES_PER_ROW) {
+                line = last;
+            }
+        }
+
+        if (line == null) {
+
+            line = new LinearLayout(activity);
+
+            line.setOrientation(LinearLayout.HORIZONTAL);
+
+            LinearLayout.LayoutParams lineParams =
+                new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+
+            if (rows > 0) {
+                lineParams.topMargin = dp(10);
+            }
+
+            swatches.addView(line, lineParams);
+        }
+
+        line.addView(swatch, swatchParams());
     }
 
     private LinearLayout.LayoutParams swatchParams() {
